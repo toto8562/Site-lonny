@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpotDrop X1 | Robot Livreur Autonome de Demain</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Space Grotesk -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <!-- QRCode.js via CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            yellow: '#FACC15',
+                            cyan: '#06B6D4',
+                            dark: '#09090B',
+                            card: '#121216'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #09090B;
+            color: #F4F4F5;
+            overflow-x: hidden;
+        }
+
+        /* Subtle grid background */
+        .bg-tech-grid {
+            background-image: 
+                linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        /* Robot floating & breathing animation */
+        @keyframes robotHover {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-robot {
+            animation: robotHover 4s ease-in-out infinite;
+        }
+
+        /* Eye scanner pulse */
+        @keyframes eyePulse {
+            0%, 100% { opacity: 1; filter: drop-shadow(0 0 8px #06B6D4); }
+            50% { opacity: 0.65; filter: drop-shadow(0 0 2px #06B6D4); }
+        }
+        .robot-eye {
+            animation: eyePulse 2.5s infinite;
+        }
+
+        /* Glassmorphism panels */
+        .glass-panel {
+            background: rgba(24, 24, 27, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #09090B;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #27272A;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3F3F46;
+        }
+    </style>
+</head>
+<body class="bg-tech-grid antialiased selection:bg-yellow-400 selection:text-black">
+
+    <!-- Top Demo Banner -->
+    <div class="bg-gradient-to-r from-yellow-400 via-amber-300 to-cyan-400 text-zinc-950 text-xs sm:text-sm font-semibold py-2 px-4 text-center flex flex-wrap items-center justify-center gap-2">
+        <span class="inline-flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span data-i18n="banner_text">PROJET INNOVATION & ROBOTIQUE — Site officiel de démonstration SpotDrop X1</span>
+        </span>
+        <button onclick="openQrModal()" class="underline font-bold hover:opacity-80 transition cursor-pointer ml-1" data-i18n="banner_qr">
+            Obtenir le QR Code pour mon diaporama →
+        </button>
+    </div>
+
+    <!-- Navigation Bar -->
+    <header class="sticky top-0 z-40 glass-panel border-b border-zinc-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Logo -->
+            <a href="#" class="flex items-center gap-2.5 group">
+                <div class="w-9 h-9 rounded-xl bg-yellow-400 flex items-center justify-center text-zinc-950 font-display font-bold text-lg shadow-lg shadow-yellow-400/20 group-hover:scale-105 transition">
+                    X1
+                </div>
+                <div>
+                    <span class="font-display font-bold text-lg tracking-tight text-white">SPOTDROP</span>
+                    <span class="text-xs font-mono text-cyan-400 block -mt-1">A1AN-DELIVERY</span>
+                </div>
+            </a>
+
+            <!-- Desktop Nav Links -->
+            <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-zinc-400">
+                <a href="#features" class="hover:text-white transition" data-i18n="nav_features">Fonctionnalités</a>
+                <a href="#configurator" class="hover:text-white transition" data-i18n="nav_config">Configurateur</a>
+                <a href="#specs" class="hover:text-white transition" data-i18n="nav_specs">Spécifications</a>
+            </nav>
+
+            <!-- Right Actions -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- FR/EN Language Toggle -->
+                <button id="langToggle" onclick="toggleLanguage()" class="px-3 py-1.5 rounded-xl bg-zinc-800/90 hover:bg-zinc-700 border border-zinc-700 text-xs font-bold tracking-wider text-zinc-200 transition flex items-center gap-1.5 cursor-pointer" title="Changer de langue / Switch language">
+                    <i data-lucide="globe" class="w-3.5 h-3.5 text-cyan-400"></i>
+                    <span id="langLabel">FR / EN</span>
+                </button>
+
+                <!-- QR Code Quick Button -->
+                <button onclick="openQrModal()" class="px-3 py-1.5 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 cursor-pointer">
+                    <i data-lucide="qr-code" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline" data-i18n="nav_qr">QR Diapo</span>
+                </button>
+
+                <!-- Order CTA -->
+                <a href="#configurator" class="px-4 py-2 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-bold text-xs sm:text-sm transition shadow-lg shadow-yellow-400/15">
+                    <span data-i18n="nav_buy">Commander</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="relative pt-10 pb-16 lg:pt-16 lg:pb-24 overflow-hidden">
+        <!-- Ambient Glows -->
+        <div class="absolute top-20 left-1/4 w-72 h-72 bg-yellow-400/10 rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute bottom-10 right-1/4 w-80 h-80 bg-cyan-500/10 rounded-full blur-[120px] pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+                
+                <!-- Left Column: Copy & Badges -->
+                <div class="lg:col-span-6 space-y-6 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-zinc-900 border border-zinc-800 text-xs font-semibold text-cyan-400">
+                        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+                        <span data-i18n="hero_tag">NOUVELLE GÉNÉRATION DE LIVRAISON AUTONOME</span>
+                    </div>
+
+                    <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-[1.1]">
+                        SpotDrop <span class="text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-cyan-400">X1</span>
+                        <span class="block text-2xl sm:text-3xl lg:text-4xl font-medium text-zinc-300 mt-2" data-i18n="hero_subtitle">
+                            Le livreur de demain, partout en ville.
+                        </span>
+                    </h1>
+
+                    <p class="text-zinc-400 text-base sm:text-lg max-w-xl mx-auto lg:mx-0 leading-relaxed" data-i18n="hero_desc">
+                        Déployé au cœur de chaque ville pour remplacer les livraisons traditionnelles. Il scanne son environnement, escalade les escaliers, résiste à l'eau et dépose vos colis en toute sécurité grâce à son bras articulé.
+                    </p>
+
+                    <!-- Key Feature Badges -->
+                    <div class="flex flex-wrap justify-center lg:justify-start gap-2.5 pt-1">
+                        <span class="px-3.5 py-2 rounded-xl bg-zinc-900/90 border border-zinc-800 text-xs sm:text-sm font-medium text-zinc-200 flex items-center gap-2">
+                            <i data-lucide="droplets" class="w-4 h-4 text-cyan-400"></i>
+                            <span data-i18n="badge_water">Anti-plouf / IP68</span>
+                        </span>
+                        <span class="px-3.5 py-2 rounded-xl bg-zinc-900/90 border border-zinc-800 text-xs sm:text-sm font-medium text-zinc-200 flex items-center gap-2">
+                            <i data-lucide="battery-charging" class="w-4 h-4 text-yellow-400"></i>
+                            <span data-i18n="badge_battery">Autonomie 24h</span>
+                        </span>
+                        <span class="px-3.5 py-2 rounded-xl bg-zinc-900/90 border border-zinc-800 text-xs sm:text-sm font-medium text-zinc-200 flex items-center gap-2">
+                            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+                            <span data-i18n="badge_theft">Zéro vol de colis</span>
+                        </span>
+                        <span class="px-3.5 py-2 rounded-xl bg-zinc-900/90 border border-zinc-800 text-xs sm:text-sm font-medium text-zinc-200 flex items-center gap-2">
+                            <i data-lucide="footprints" class="w-4 h-4 text-amber-400"></i>
+                            <span data-i18n="badge_stairs">Escalade tout-terrain</span>
+                        </span>
+                    </div>
+
+                    <!-- Primary Action Buttons -->
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-3">
+                        <a href="#configurator" class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-bold text-base transition shadow-xl shadow-yellow-400/20 flex items-center justify-center gap-2">
+                            <span data-i18n="hero_cta_primary">Configurer & Commander</span>
+                            <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                        </a>
+                        <button onclick="openQrModal()" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-semibold text-base transition flex items-center justify-center gap-2 cursor-pointer">
+                            <i data-lucide="qr-code" class="w-5 h-5 text-cyan-400"></i>
+                            <span data-i18n="hero_cta_qr">Générer le QR Code Diapo</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Column: Interactive SVG Technical Showcase of the Robot -->
+                <div class="lg:col-span-6">
+                    <div class="relative rounded-3xl glass-panel p-5 sm:p-8 shadow-2xl border border-zinc-800">
+                        <!-- Top HUD Bar -->
+                        <div class="flex items-center justify-between text-xs font-mono text-zinc-400 mb-4">
+                            <span class="flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                                <span data-i18n="hud_status">SYSTÈME EN LIGNE • SCAN ACTIF</span>
+                            </span>
+                            <span id="hudEditionLabel" class="text-yellow-400 font-bold">ÉDITION VILLE</span>
+                        </div>
+
+                        <!-- Interactive SVG Robot Illustration (Updates dynamically with selected color!) -->
+                        <div class="relative w-full aspect-[4/3] flex items-center justify-center bg-gradient-to-b from-zinc-900/50 to-zinc-950/90 rounded-2xl border border-zinc-800/80 overflow-hidden p-4">
+                            <!-- Radar scan circles -->
+                            <div class="absolute w-64 h-64 rounded-full border border-cyan-500/15 pointer-events-none"></div>
+                            <div class="absolute w-96 h-96 rounded-full border border-yellow-400/10 pointer-events-none"></div>
+
+                            <svg id="robotSvg" viewBox="0 0 520 400" class="w-full h-full max-h-[340px] animate-robot drop-shadow-2xl" xmlns="http://www.w3.org/2000/svg">
+                                <!-- Ground Shadow -->
+                                <ellipse cx="265" cy="368" rx="145" ry="16" fill="rgba(0,0,0,0.65)" />
+
+                                <!-- Back Legs (Darker depth) -->
+                                <g stroke="#18181B" stroke-width="3" stroke-linejoin="round">
+                                    <!-- Back Left Leg -->
+                                    <path d="M185 245 L145 295 L162 352 L174 352 L162 296 L202 252 Z" fill="#27272A"/>
+                                    <circle cx="168" cy="354" r="7" fill="#3F3F46"/>
+                                    <!-- Back Right Leg -->
+                                    <path d="M315 245 L285 295 L302 352 L314 352 L302 296 L332 252 Z" fill="#27272A"/>
+                                    <circle cx="308" cy="354" r="7" fill="#3F3F46"/>
+                                </g>
+
+                                <!-- Articulated Robotic Arm -->
+                                <g id="robotArmGroup">
+                                    <!-- Base turret -->
+                                    <rect x="235" y="102" width="38" height="22" rx="6" fill="#27272A" stroke="#3F3F46" stroke-width="2"/>
+                                    <!-- Lower Arm Segment -->
+                                    <path d="M246 104 L268 42 L286 48 L264 108 Z" class="robot-primary-fill" fill="#FACC15" stroke="#18181B" stroke-width="2.5"/>
+                                    <!-- Elbow Joint -->
+                                    <circle cx="276" cy="44" r="13" fill="#18181B" stroke="#52525B" stroke-width="2.5"/>
+                                    <circle cx="276" cy="44" r="5" class="robot-accent-fill" fill="#06B6D4"/>
+                                    <!-- Upper Forearm Segment -->
+                                    <path d="M272 36 L195 58 L200 74 L278 52 Z" class="robot-primary-fill" fill="#FACC15" stroke="#18181B" stroke-width="2.5"/>
+                                    <!-- Wrist & Precision Claw -->
+                                    <rect x="176" y="55" width="22" height="18" rx="4" fill="#27272A" stroke="#52525B" stroke-width="2"/>
+                                    <!-- Upper Pincer -->
+                                    <path d="M176 58 L145 50 L140 56 L176 64 Z" class="robot-primary-fill" fill="#FACC15" stroke="#18181B" stroke-width="2"/>
+                                    <!-- Lower Pincer -->
+                                    <path d="M176 68 L145 76 L140 70 L176 64 Z" class="robot-primary-fill" fill="#FACC15" stroke="#18181B" stroke-width="2"/>
+                                </g>
+
+                                <!-- Top Touchscreen Display -->
+                                <g>
+                                    <path d="M192 122 L202 98 L236 98 L232 122 Z" fill="#18181B" stroke="#3F3F46" stroke-width="2"/>
+                                    <polygon points="204,102 232,102 229,117 201,117" fill="#0891B2"/>
+                                </g>
+
+                                <!-- Secure Delivery Cargo Box -->
+                                <g>
+                                    <!-- Main Cargo Container -->
+                                    <path d="M182 122 L322 122 C334 122 342 130 342 142 L334 214 C332 224 324 230 312 230 L205 230 C192 230 184 222 182 210 L176 136 C175 128 180 122 182 122 Z" fill="#F4F4F5" stroke="#18181B" stroke-width="3"/>
+                                    <!-- Turquoise / Accent Side Stripe -->
+                                    <path d="M178 152 L245 190 L238 228 L195 226 C186 222 182 214 180 202 Z" class="robot-accent-fill" fill="#06B6D4"/>
+                                    <!-- Top Lid Accent -->
+                                    <path d="M182 122 L322 122 C330 122 336 126 339 133 L177 133 C178 126 180 122 182 122 Z" class="robot-accent-fill" fill="#06B6D4"/>
+                                    <!-- Model Label on Box -->
+                                    <text x="236" y="180" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="14" fill="#18181B">SPOTDROP</text>
+                                </g>
+
+                                <!-- Sensor Head / Scanner Eyes Faceplate -->
+                                <g>
+                                    <rect x="292" y="136" width="56" height="84" rx="14" fill="#18181B" stroke="#3F3F46" stroke-width="2.5"/>
+                                    <!-- Glowing Eyes -->
+                                    <circle cx="310" cy="166" r="10" fill="none" stroke="#06B6D4" stroke-width="3.5" class="robot-eye"/>
+                                    <circle cx="334" cy="166" r="10" fill="none" stroke="#06B6D4" stroke-width="3.5" class="robot-eye"/>
+                                    <!-- Optical Sensor Dots -->
+                                    <circle cx="322" cy="188" r="3" fill="#52525B"/>
+                                    <circle cx="322" cy="202" r="2.5" fill="#FACC15"/>
+                                </g>
+
+                                <!-- Quadruped Chassis Body -->
+                                <g>
+                                    <rect x="165" y="226" width="195" height="36" rx="14" class="robot-primary-fill" fill="#FACC15" stroke="#18181B" stroke-width="3"/>
+                                    <!-- Front Bumper / LiDAR -->
+                                    <rect x="342" y="222" width="28" height="42" rx="8" class="robot-primary-fill" fill="#FACC15" stroke="#18181B" stroke-width="2.5"/>
+                                    <rect x="352" y="230" width="12" height="26" rx="3" fill="#18181B"/>
+                                    <!-- Chassis Tech Markings -->
+                                    <rect x="215" y="238" width="75" height="12" rx="4" fill="#18181B"/>
+                                    <text x="221" y="247" font-family="monospace" font-weight="700" font-size="8" fill="#FACC15">A1AN-DELIVERY</text>
+                                </g>
+
+                                <!-- Front Legs (Foreground) -->
+                                <g stroke="#18181B" stroke-width="2.5" stroke-linejoin="round">
+                                    <!-- Rear Foreground Leg -->
+                                    <path d="M188 242 L152 292 L175 298 L208 252 Z" class="robot-primary-fill" fill="#FACC15"/>
+                                    <path d="M155 294 L182 358 L193 358 L170 295 Z" fill="#27272A"/>
+                                    <circle cx="192" cy="246" r="11" fill="#18181B"/>
+                                    <circle cx="188" cy="360" r="8" fill="#3F3F46"/>
+
+                                    <!-- Front Foreground Leg -->
+                                    <path d="M318 242 L282 292 L305 298 L338 252 Z" class="robot-primary-fill" fill="#FACC15"/>
+                                    <path d="M285 294 L312 358 L323 358 L300 295 Z" fill="#27272A"/>
+                                    <circle cx="322" cy="246" r="11" fill="#18181B"/>
+                                    <circle cx="318" cy="360" r="8" fill="#3F3F46"/>
+                                </g>
+                            </svg>
+
+                            <!-- Floating Interactive Callout Pins -->
+                            <div class="hidden sm:flex items-center gap-1.5 absolute top-4 left-4 px-2.5 py-1 rounded-lg bg-zinc-950/85 border border-zinc-700 text-[11px] font-medium text-yellow-300">
+                                <span class="w-1.5 h-1.5 rounded-full bg-yellow-400"></span>
+                                <span data-i18n="pin_arm">Pince de précision</span>
+                            </div>
+                            <div class="hidden sm:flex items-center gap-1.5 absolute top-14 right-4 px-2.5 py-1 rounded-lg bg-zinc-950/85 border border-zinc-700 text-[11px] font-medium text-cyan-300">
+                                <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+                                <span data-i18n="pin_eyes">Scan optique 360°</span>
+                            </div>
+                            <div class="hidden sm:flex items-center gap-1.5 absolute bottom-4 left-4 px-2.5 py-1 rounded-lg bg-zinc-950/85 border border-zinc-700 text-[11px] font-medium text-emerald-300">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                                <span data-i18n="pin_legs">4 pattes tout-terrain</span>
+                            </div>
+                        </div>
+
+                        <!-- Bottom Quick Stats -->
+                        <div class="grid grid-cols-3 gap-3 mt-4 text-center">
+                            <div class="p-3 rounded-2xl bg-zinc-900/90 border border-zinc-800">
+                                <div class="font-display font-bold text-lg sm:text-xl text-white">IP68</div>
+                                <div class="text-[11px] text-zinc-400" data-i18n="stat_water">100% Anti-plouf</div>
+                            </div>
+                            <div class="p-3 rounded-2xl bg-zinc-900/90 border border-zinc-800">
+                                <div class="font-display font-bold text-lg sm:text-xl text-yellow-400" id="heroBatteryStat">24h</div>
+                                <div class="text-[11px] text-zinc-400" data-i18n="stat_battery">Autonomie max</div>
+                            </div>
+                            <div class="p-3 rounded-2xl bg-zinc-900/90 border border-zinc-800">
+                                <div class="font-display font-bold text-lg sm:text-xl text-cyan-400">24/7</div>
+                                <div class="text-[11px] text-zinc-400" data-i18n="stat_service">Livraison continue</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- INTERACTIVE FEATURES SHOWCASE -->
+    <section id="features" class="py-16 lg:py-24 border-t border-zinc-800/80 bg-zinc-950/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-14">
+                <span class="text-xs font-mono font-bold tracking-widest uppercase text-cyan-400" data-i18n="feat_kicker">TECHNOLOGIE EMBARQUÉE</span>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-2" data-i18n="feat_title">
+                    Conçu pour relever tous les défis de la ville
+                </h2>
+                <p class="text-zinc-400 mt-3 text-sm sm:text-base" data-i18n="feat_subtitle">
+                    Découvrez comment SpotDrop X1 remplace efficacement les livraisons classiques avec une sécurité et une agilité inédites.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Feature 1 -->
+                <div class="p-6 rounded-3xl glass-panel hover:border-cyan-500/40 transition group">
+                    <div class="w-12 h-12 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400 mb-5 group-hover:scale-110 transition">
+                        <i data-lucide="scan-eye" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-xl text-white mb-2" data-i18n="f1_title">Scan visuel de l'environnement</h3>
+                    <p class="text-zinc-400 text-sm leading-relaxed" data-i18n="f1_desc">
+                        Grâce au scan haute précision de ses yeux optiques, il cartographie chaque rue, trottoir et immeuble pour connaître la ville par cœur.
+                    </p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="p-6 rounded-3xl glass-panel hover:border-yellow-400/40 transition group">
+                    <div class="w-12 h-12 rounded-2xl bg-yellow-400/10 border border-yellow-400/20 flex items-center justify-center text-yellow-400 mb-5 group-hover:scale-110 transition">
+                        <i data-lucide="grab" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-xl text-white mb-2" data-i18n="f2_title">Pinces de précision articulées</h3>
+                    <p class="text-zinc-400 text-sm leading-relaxed" data-i18n="f2_desc">
+                        Son bras articulé saisit délicatement les colis, les range dans son compartiment sécurisé et les dépose directement devant votre porte.
+                    </p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="p-6 rounded-3xl glass-panel hover:border-amber-400/40 transition group">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 mb-5 group-hover:scale-110 transition">
+                        <i data-lucide="mountain" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-xl text-white mb-2" data-i18n="f3_title">Pattes tout-terrain & escaliers</h3>
+                    <p class="text-zinc-400 text-sm leading-relaxed" data-i18n="f3_desc">
+                        Contrairement aux robots à roues, ses 4 pattes articulées lui permettent d'escalader les trottoirs, les marches et les terrains difficiles.
+                    </p>
+                </div>
+
+                <!-- Feature 4 -->
+                <div class="p-6 rounded-3xl glass-panel hover:border-blue-400/40 transition group">
+                    <div class="w-12 h-12 rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 mb-5 group-hover:scale-110 transition">
+                        <i data-lucide="waves" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-xl text-white mb-2" data-i18n="f4_title">100% Étanche « Anti-plouf »</h3>
+                    <p class="text-zinc-400 text-sm leading-relaxed" data-i18n="f4_desc">
+                        Pluie battante, flaques d'eau ou chutes dans l'eau : sa coque hermétique certifiée IP68 le rend totalement insensible à l'eau.
+                    </p>
+                </div>
+
+                <!-- Feature 5 -->
+                <div class="p-6 rounded-3xl glass-panel hover:border-emerald-400/40 transition group">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 mb-5 group-hover:scale-110 transition">
+                        <i data-lucide="lock" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-xl text-white mb-2" data-i18n="f5_title">Zéro vol & insensible aux chiens</h3>
+                    <p class="text-zinc-400 text-sm leading-relaxed" data-i18n="f5_desc">
+                        Compartiment verrouillé par QR code client (aucun vol possible par un livreur) et structure blindée qui ne craint pas les chiens.
+                    </p>
+                </div>
+
+                <!-- Feature 6 -->
+                <div class="p-6 rounded-3xl glass-panel hover:border-purple-400/40 transition group">
+                    <div class="w-12 h-12 rounded-2xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 mb-5 group-hover:scale-110 transition">
+                        <i data-lucide="zap" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-xl text-white mb-2" data-i18n="f6_title">Très grosse autonomie & 24h/24</h3>
+                    <p class="text-zinc-400 text-sm leading-relaxed" data-i18n="f6_desc">
+                        Stationné dans chaque ville, il livre rapidement de jour comme de nuit sans fatigue et retourne seul à sa borne de recharge.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PRODUCT CONFIGURATOR SECTION -->
+    <section id="configurator" class="py-16 lg:py-24 border-t border-zinc-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-12">
+                <span class="text-xs font-mono font-bold tracking-widest uppercase text-yellow-400" data-i18n="conf_kicker">CONFIGURATEUR EN LIGNE</span>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-2" data-i18n="conf_title">
+                    Configurez votre SpotDrop X1
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <!-- Left: Configuration Options -->
+                <div class="lg:col-span-7 space-y-8">
+                    
+                    <!-- Step 1: Finish / Color -->
+                    <div class="p-6 rounded-3xl glass-panel">
+                        <h3 class="font-display font-bold text-lg text-white mb-1 flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-yellow-400 text-zinc-950 text-xs font-bold flex items-center justify-center">1</span>
+                            <span data-i18n="step1_title">Finition & Couleur</span>
+                        </h3>
+                        <p class="text-xs text-zinc-400 mb-4" data-i18n="step1_desc">L'aperçu du robot en haut de page s'adapte en direct.</p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <button type="button" onclick="selectColor('city', 0, this)" class="color-btn active p-4 rounded-2xl border-2 border-yellow-400 bg-zinc-900 text-left transition cursor-pointer">
+                                <div class="flex items-center gap-2 mb-2">
+                                    <span class="w-5 h-5 rounded-full bg-yellow-400 border border-black"></span>
+                                    <span class="w-5 h-5 rounded-full bg-cyan-400 border border-black -ml-2"></span>
+                                </div>
+                                <div class="font-bold text-sm text-white" data-i18n="col_city">Jaune & Turquoise</div>
+                                <div class="text-xs text-zinc-400" data-i18n="col_city_sub">Édition Ville • Inclus</div>
+                            </button>
+
+                            <button type="button" onclick="selectColor('stealth', 350, this)" class="color-btn p-4 rounded-2xl border border-zinc-800 hover:border-zinc-600 bg-zinc-900/60 text-left transition cursor-pointer">
+                                <div class="flex items-center gap-2 mb-2">
+                                    <span class="w-5 h-5 rounded-full bg-zinc-800 border border-zinc-600"></span>
+                                    <span class="w-5 h-5 rounded-full bg-emerald-400 border border-black -ml-2"></span>
+                                </div>
+                                <div class="font-bold text-sm text-white" data-i18n="col_stealth">Noir Carbone Stealth</div>
+                                <div class="text-xs text-cyan-400">+ 350 €</div>
+                            </button>
+
+                            <button type="button" onclick="selectColor('polar', 250, this)" class="color-btn p-4 rounded-2xl border border-zinc-800 hover:border-zinc-600 bg-zinc-900/60 text-left transition cursor-pointer">
+                                <div class="flex items-center gap-2 mb-2">
+                                    <span class="w-5 h-5 rounded-full bg-zinc-100 border border-zinc-400"></span>
+                                    <span class="w-5 h-5 rounded-full bg-blue-500 border border-black -ml-2"></span>
+                                </div>
+                                <div class="font-bold text-sm text-white" data-i18n="col_polar">Blanc Polaire</div>
+                                <div class="text-xs text-cyan-400">+ 250 €</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Battery / Autonomy -->
+                    <div class="p-6 rounded-3xl glass-panel">
+                        <h3 class="font-display font-bold text-lg text-white mb-4 flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-yellow-400 text-zinc-950 text-xs font-bold flex items-center justify-center">2</span>
+                            <span data-i18n="step2_title">Pack Batterie & Autonomie</span>
+                        </h3>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <button type="button" onclick="selectBattery('12h', 0, this)" class="bat-btn p-4 rounded-2xl border border-zinc-800 hover:border-zinc-600 bg-zinc-900/60 text-left transition cursor-pointer">
+                                <div class="font-display font-bold text-lg text-white">Standard 12h</div>
+                                <div class="text-xs text-zinc-400 mt-1" data-i18n="bat_12">Livraison quartier • Inclus</div>
+                            </button>
+
+                            <button type="button" onclick="selectBattery('24h', 600, this)" class="bat-btn active p-4 rounded-2xl border-2 border-yellow-400 bg-zinc-900 text-left transition cursor-pointer">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-display font-bold text-lg text-white">Pro 24h</span>
+                                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-yellow-400/20 text-yellow-300 font-bold">TOP</span>
+                                </div>
+                                <div class="text-xs text-cyan-400 mt-1">+ 600 €</div>
+                            </button>
+
+                            <button type="button" onclick="selectBattery('48h', 1100, this)" class="bat-btn p-4 rounded-2xl border border-zinc-800 hover:border-zinc-600 bg-zinc-900/60 text-left transition cursor-pointer">
+                                <div class="font-display font-bold text-lg text-white">Ultra 48h</div>
+                                <div class="text-xs text-cyan-400 mt-1">+ 1 100 €</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Optional Accessories -->
+                    <div class="p-6 rounded-3xl glass-panel">
+                        <h3 class="font-display font-bold text-lg text-white mb-4 flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-yellow-400 text-zinc-950 text-xs font-bold flex items-center justify-center">3</span>
+                            <span data-i18n="step3_title">Modules & Accessoires intelligents</span>
+                        </h3>
+
+                        <div class="space-y-3">
+                            <label class="flex items-center justify-between p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800 hover:border-zinc-700 cursor-pointer transition">
+                                <div class="flex items-center gap-3">
+                                    <input type="checkbox" checked onchange="updatePrice()" data-price="450" data-name-fr="Bras articulé haute précision" data-name-en="High-precision articulated arm" class="acc-checkbox w-5 h-5 rounded accent-yellow-400">
+                                    <div>
+                                        <div class="font-semibold text-sm text-white" data-i18n="acc_arm">Bras articulé haute précision</div>
+                                        <div class="text-xs text-zinc-400" data-i18n="acc_arm_desc">Pince intelligente avec capteur anti-écrasement</div>
+                                    </div>
+                                </div>
+                                <span class="font-mono font-bold text-sm text-cyan-400">+ 450 €</span>
+                            </label>
+
+                            <label class="flex items-center justify-between p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800 hover:border-zinc-700 cursor-pointer transition">
+                                <div class="flex items-center gap-3">
+                                    <input type="checkbox" checked onchange="updatePrice()" data-price="390" data-name-fr="Scanner LiDAR nocturne 360°" data-name-en="360° Night LiDAR Scanner" class="acc-checkbox w-5 h-5 rounded accent-yellow-400">
+                                    <div>
+                                        <div class="font-semibold text-sm text-white" data-i18n="acc_lidar">Scanner LiDAR nocturne 360°</div>
+                                        <div class="text-xs text-zinc-400" data-i18n="acc_lidar_desc">Cartographie instantanée de la ville de jour comme de nuit</div>
+                                    </div>
+                                </div>
+                                <span class="font-mono font-bold text-sm text-cyan-400">+ 390 €</span>
+                            </label>
+
+                            <label class="flex items-center justify-between p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800 hover:border-zinc-700 cursor-pointer transition">
+                                <div class="flex items-center gap-3">
+                                    <input type="checkbox" onchange="updatePrice()" data-price="290" data-name-fr="Module Anti-chiens ultrason & blindage" data-name-en="Ultrasonic Dog-Shield & Armor" class="acc-checkbox w-5 h-5 rounded accent-yellow-400">
+                                    <div>
+                                        <div class="font-semibold text-sm text-white" data-i18n="acc_dog">Module Anti-chiens ultrason & blindage</div>
+                                        <div class="text-xs text-zinc-400" data-i18n="acc_dog_desc">Protection renforcée des pattes et répulsif doux</div>
+                                    </div>
+                                </div>
+                                <span class="font-mono font-bold text-sm text-cyan-400">+ 290 €</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Sticky Order Summary Card -->
+                <div class="lg:col-span-5 lg:sticky lg:top-24">
+                    <div class="p-6 sm:p-8 rounded-3xl glass-panel border border-zinc-700/80 shadow-2xl">
+                        <div class="flex items-center justify-between pb-4 border-b border-zinc-800">
+                            <div>
+                                <h3 class="font-display font-bold text-2xl text-white">SpotDrop X1</h3>
+                                <p class="text-xs text-zinc-400" data-i18n="sum_sub">Prêt au déploiement urbain</p>
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-xs font-bold" data-i18n="sum_stock">En stock</span>
+                        </div>
+
+                        <!-- Selected Specs Summary -->
+                        <ul class="space-y-3 py-5 text-sm border-b border-zinc-800">
+                            <li class="flex justify-between">
+                                <span class="text-zinc-400" data-i18n="sum_base">Châssis quadrupède IP68</span>
+                                <span class="text-white font-medium">4 990 €</span>
+                            </li>
+                            <li class="flex justify-between">
+                                <span class="text-zinc-400" data-i18n="sum_finish">Finition :</span>
+                                <span id="summaryColorText" class="text-white font-medium">Jaune & Turquoise</span>
+                            </li>
+                            <li class="flex justify-between">
+                                <span class="text-zinc-400" data-i18n="sum_bat">Autonomie :</span>
+                                <span id="summaryBatText" class="text-white font-medium">Pro 24h</span>
+                            </li>
+                            <li class="flex justify-between">
+                                <span class="text-zinc-400" data-i18n="sum_acc">Options sélectionnées :</span>
+                                <span id="summaryAccCount" class="text-cyan-400 font-medium">2 modules</span>
+                            </li>
+                        </ul>
+
+                        <!-- Total Price -->
+                        <div class="py-5">
+                            <div class="flex items-baseline justify-between">
+                                <span class="text-zinc-400 text-sm" data-i18n="sum_total">Prix total estimé</span>
+                                <span id="totalPriceDisplay" class="font-display font-bold text-3xl sm:text-4xl text-white">6 430 €</span>
+                            </div>
+                            <div class="flex items-center justify-between mt-1.5 text-xs text-zinc-400">
+                                <span data-i18n="sum_leasing">Ou financement pro dès</span>
+                                <span id="monthlyPriceDisplay" class="text-yellow-400 font-bold text-sm">179 € / mois</span>
+                            </div>
+                        </div>
+
+                        <!-- Order Simulation Button -->
+                        <button onclick="openCheckoutModal()" class="w-full py-4 px-6 rounded-2xl bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-bold text-base transition shadow-xl shadow-yellow-400/20 flex items-center justify-center gap-2 cursor-pointer">
+                            <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                            <span data-i18n="btn_order">Commander maintenant</span>
+                        </button>
+
+                        <!-- Secondary QR Code Button -->
+                        <button onclick="openQrModal()" class="w-full mt-3 py-3 px-4 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-cyan-300 font-semibold text-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                            <i data-lucide="qr-code" class="w-4 h-4"></i>
+                            <span data-i18n="btn_qr_card">Générer le QR Code pour mon diaporama</span>
+                        </button>
+
+                        <p class="text-[11px] text-zinc-500 text-center mt-4" data-i18n="sum_disclaimer">
+                            Simulation interactive de commande — Aucun paiement réel n'est effectué.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TECHNICAL SPECS BAR -->
+    <section id="specs" class="py-14 border-t border-zinc-800/80 bg-zinc-950">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="font-display text-2xl font-bold text-white mb-8 text-center" data-i18n="specs_title">Fiche Technique Rapide</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="p-5 rounded-2xl bg-zinc-900/70 border border-zinc-800">
+                    <div class="text-xs text-zinc-400" data-i18n="sp_speed_l">Vitesse max</div>
+                    <div class="font-display font-bold text-2xl text-white mt-1">18 km/h</div>
+                </div>
+                <div class="p-5 rounded-2xl bg-zinc-900/70 border border-zinc-800">
+                    <div class="text-xs text-zinc-400" data-i18n="sp_load_l">Charge utile</div>
+                    <div class="font-display font-bold text-2xl text-yellow-400 mt-1">25 kg</div>
+                </div>
+                <div class="p-5 rounded-2xl bg-zinc-900/70 border border-zinc-800">
+                    <div class="text-xs text-zinc-400" data-i18n="sp_climb_l">Franchissement</div>
+                    <div class="font-display font-bold text-2xl text-cyan-400 mt-1" data-i18n="sp_climb_v">Escaliers 45°</div>
+                </div>
+                <div class="p-5 rounded-2xl bg-zinc-900/70 border border-zinc-800">
+                    <div class="text-xs text-zinc-400" data-i18n="sp_water_l">Étanchéité</div>
+                    <div class="font-display font-bold text-2xl text-emerald-400 mt-1">IP68 (Anti-plouf)</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="py-8 border-t border-zinc-900 text-center text-xs text-zinc-500">
+        <div class="max-w-7xl mx-auto px-4">
+            <p>SpotDrop X1 • A1AN-DELIVERY — <span data-i18n="footer_note">Site vitrine de présentation scolaire / projet robotique</span></p>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: SIMULATED CHECKOUT ("COMMANDER MAINTENANT")                  -->
+    <!-- ===================================================================== -->
+    <div id="checkoutModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="relative w-full max-w-lg rounded-3xl bg-zinc-900 border border-zinc-700 p-6 sm:p-8 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <button onclick="closeCheckoutModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-zinc-800 hover:bg-zinc-700 flex items-center justify-center text-zinc-300 cursor-pointer">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <!-- Step A: Order Form -->
+            <div id="checkoutFormStep">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-yellow-400/15 text-yellow-300 text-xs font-bold mb-3">
+                    <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>
+                    <span data-i18n="chk_badge">SIMULATION DE COMMANDE</span>
+                </div>
+                <h3 class="font-display font-bold text-2xl text-white" data-i18n="chk_title">Finaliser votre réservation</h3>
+                <p class="text-xs text-zinc-400 mt-1" data-i18n="chk_sub">Remplissez ces informations fictives pour générer votre bon de commande officiel.</p>
+
+                <form onsubmit="submitSimulatedOrder(event)" class="space-y-4 mt-5">
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-300 mb-1.5" data-i18n="chk_name_l">Nom complet ou Entreprise</label>
+                        <input type="text" id="orderName" required placeholder="Ex: Alex Martin / Mairie de Paris" class="w-full px-4 py-3 rounded-xl bg-zinc-950 border border-zinc-700 text-white text-sm focus:outline-none focus:border-yellow-400">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-300 mb-1.5" data-i18n="chk_city_l">Ville de déploiement</label>
+                            <input type="text" id="orderCity" required placeholder="Ex: Lyon, Paris, Bordeaux..." class="w-full px-4 py-3 rounded-xl bg-zinc-950 border border-zinc-700 text-white text-sm focus:outline-none focus:border-yellow-400">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-300 mb-1.5" data-i18n="chk_qty_l">Quantité de robots</label>
+                            <input type="number" id="orderQty" min="1" max="50" value="1" required class="w-full px-4 py-3 rounded-xl bg-zinc-950 border border-zinc-700 text-white text-sm focus:outline-none focus:border-yellow-400">
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-zinc-950 border border-zinc-800 flex items-center justify-between">
+                        <span class="text-xs text-zinc-400" data-i18n="chk_unit_price">Prix unitaire configuré :</span>
+                        <span id="modalUnitPrice" class="font-display font-bold text-lg text-yellow-400">6 430 €</span>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 px-6 rounded-2xl bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-bold text-sm sm:text-base transition shadow-lg shadow-yellow-400/20 cursor-pointer">
+                        <span data-i18n="chk_submit">Valider la commande simulée</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Step B: Order Receipt Confirmation -->
+            <div id="checkoutReceiptStep" class="hidden text-center space-y-4">
+                <div class="w-16 h-16 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 mx-auto">
+                    <i data-lucide="check-circle-2" class="w-9 h-9"></i>
+                </div>
+                <h3 class="font-display font-bold text-2xl text-white" data-i18n="rec_title">Commande confirmée !</h3>
+                <p class="text-xs text-zinc-400" data-i18n="rec_sub">Votre flotte SpotDrop X1 est enregistrée pour le déploiement.</p>
+
+                <div class="p-4 rounded-2xl bg-zinc-950 border border-zinc-800 text-left space-y-2.5 text-xs sm:text-sm">
+                    <div class="flex justify-between">
+                        <span class="text-zinc-400" data-i18n="rec_num_l">N° de commande :</span>
+                        <span id="receiptOrderNum" class="font-mono font-bold text-cyan-400">#SD-2026-8492</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-zinc-400" data-i18n="rec_client_l">Client :</span>
+                        <span id="receiptClient" class="font-semibold text-white">Alex Martin</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-zinc-400" data-i18n="rec_city_l">Ville :</span>
+                        <span id="receiptCity" class="font-semibold text-white">Paris</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-zinc-400" data-i18n="rec_config_l">Configuration :</span>
+                        <span id="receiptConfig" class="font-semibold text-white">Jaune & Turquoise • 24h</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-zinc-400" data-i18n="rec_date_l">Livraison estimée :</span>
+                        <span id="receiptDate" class="font-semibold text-emerald-400">Sous 48h par drone-cargo</span>
+                    </div>
+                    <div class="flex justify-between pt-2 border-t border-zinc-800">
+                        <span class="text-zinc-300 font-bold" data-i18n="rec_total_l">Total simulé :</span>
+                        <span id="receiptTotal" class="font-display font-bold text-lg text-yellow-400">6 430 €</span>
+                    </div>
+                </div>
+
+                <button onclick="closeCheckoutModal()" class="w-full py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-semibold text-sm transition cursor-pointer">
+                    <span data-i18n="rec_close">Fermer le reçu</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: QR CODE GENERATOR FOR CANVA SLIDES                           -->
+    <!-- ===================================================================== -->
+    <div id="qrModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="relative w-full max-w-md rounded-3xl bg-zinc-900 border border-zinc-700 p-6 sm:p-8 shadow-2xl text-center">
+            <button onclick="closeQrModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-zinc-800 hover:bg-zinc-700 flex items-center justify-center text-zinc-300 cursor-pointer">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-300 text-xs font-bold mb-3">
+                <i data-lucide="presentation" class="w-3.5 h-3.5"></i>
+                <span data-i18n="qr_badge">PRÊT POUR CANVA</span>
+            </div>
+
+            <h3 class="font-display font-bold text-2xl text-white" data-i18n="qr_title">QR Code pour votre diaporama</h3>
+            <p class="text-xs text-zinc-400 mt-1" data-i18n="qr_sub">
+                Scannez ce code avec un téléphone ou téléchargez l'image PNG pour la coller directement sur votre diapositive Canva.
+            </p>
+
+            <!-- White Card Container for Clean Scannable QR Code -->
+            <div class="my-5 p-5 rounded-2xl bg-white inline-flex flex-col items-center justify-center shadow-xl">
+                <div id="qrcodeContainer" class="flex items-center justify-center"></div>
+                <span class="text-[11px] font-mono font-bold text-zinc-900 mt-2 tracking-wider">SPOTDROP X1 • STORE</span>
+            </div>
+
+            <!-- Custom URL Input -->
+            <div class="text-left mb-4">
+                <label class="block text-xs font-semibold text-zinc-400 mb-1" data-i18n="qr_url_label">Lien du QR Code (URL actuelle ou lien personnalisé) :</label>
+                <div class="flex gap-2">
+                    <input type="text" id="qrUrlInput" oninput="generateQrCode()" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-700 text-xs text-zinc-200 focus:outline-none focus:border-cyan-400">
+                    <button type="button" onclick="resetQrUrl()" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs text-zinc-300 font-medium cursor-pointer" title="Réinitialiser">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Download PNG Button -->
+            <button onclick="downloadQrPng()" class="w-full py-3.5 px-5 rounded-2xl bg-cyan-400 hover:bg-cyan-300 text-zinc-950 font-bold text-sm transition shadow-lg shadow-cyan-400/20 flex items-center justify-center gap-2 cursor-pointer">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span data-i18n="qr_download">Télécharger le QR Code (PNG)</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT LOGIC: STATE, CONFIGURATOR, TRANSLATIONS, QR CODE          -->
+    <!-- ===================================================================== -->
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Application State
+        let currentLang = 'fr';
+        const basePrice = 4990;
+        let selectedColorKey = 'city';
+        let selectedColorPrice = 0;
+        let selectedBatKey = '24h';
+        let selectedBatPrice = 600;
+        let currentTotalPrice = 6430;
+        let qrCodeInstance = null;
+
+        // Translations Dictionary (FR / EN)
+        const translations = {
+            fr: {
+                banner_text: "PROJET INNOVATION & ROBOTIQUE — Site officiel de démonstration SpotDrop X1",
+                banner_qr: "Obtenir le QR Code pour mon diaporama →",
+                nav_features: "Fonctionnalités",
+                nav_config: "Configurateur",
+                nav_specs: "Spécifications",
+                nav_qr: "QR Diapo",
+                nav_buy: "Commander",
+                hero_tag: "NOUVELLE GÉNÉRATION DE LIVRAISON AUTONOME",
+                hero_subtitle: "Le livreur de demain, partout en ville.",
+                hero_desc: "Déployé au cœur de chaque ville pour remplacer les livraisons traditionnelles. Il scanne son environnement, escalade les escaliers, résiste à l'eau et dépose vos colis en toute sécurité grâce à son bras articulé.",
+                badge_water: "Anti-plouf / IP68",
+                badge_battery: "Autonomie 24h",
+                badge_theft: "Zéro vol de colis",
+                badge_stairs: "Escalade tout-terrain",
+                hero_cta_primary: "Configurer & Commander",
+                hero_cta_qr: "Générer le QR Code Diapo",
+                hud_status: "SYSTÈME EN LIGNE • SCAN ACTIF",
+                pin_arm: "Pince de précision",
+                pin_eyes: "Scan optique 360°",
+                pin_legs: "4 pattes tout-terrain",
+                stat_water: "100% Anti-plouf",
+                stat_battery: "Autonomie max",
+                stat_service: "Livraison continue",
+                feat_kicker: "TECHNOLOGIE EMBARQUÉE",
+                feat_title: "Conçu pour relever tous les défis de la ville",
+                feat_subtitle: "Découvrez comment SpotDrop X1 remplace efficacement les livraisons classiques avec une sécurité et une agilité inédites.",
+                f1_title: "Scan visuel de l'environnement",
+                f1_desc: "Grâce au scan haute précision de ses yeux optiques, il cartographie chaque rue, trottoir et immeuble pour connaître la ville par cœur.",
+                f2_title: "Pinces de précision articulées",
+                f2_desc: "Son bras articulé saisit délicatement les colis, les range dans son compartiment sécurisé et les dépose directement devant votre porte.",
+                f3_title: "Pattes tout-terrain & escaliers",
+                f3_desc: "Contrairement aux robots à roues, ses 4 pattes articulées lui permettent d'escalader les trottoirs, les marches et les terrains difficiles.",
+                f4_title: "100% Étanche « Anti-plouf »",
+                f4_desc: "Pluie battante, flaques d'eau ou chutes dans l'eau : sa coque hermétique certifiée IP68 le rend totalement insensible à l'eau.",
+                f5_title: "Zéro vol & insensible aux chiens",
+                f5_desc: "Compartiment verrouillé par QR code client (aucun vol possible par un livreur) et structure blindée qui ne craint pas les chiens.",
+                f6_title: "Très grosse autonomie & 24h/24",
+                f6_desc: "Stationné dans chaque ville, il livre rapidement de jour comme de nuit sans fatigue et retourne seul à sa borne de recharge.",
+                conf_kicker: "CONFIGURATEUR EN LIGNE",
+                conf_title: "Configurez votre SpotDrop X1",
+                step1_title: "Finition & Couleur",
+                step1_desc: "L'aperçu du robot en haut de page s'adapte en direct.",
+                col_city: "Jaune & Turquoise",
+                col_city_sub: "Édition Ville • Inclus",
+                col_stealth: "Noir Carbone Stealth",
+                col_polar: "Blanc Polaire",
+                step2_title: "Pack Batterie & Autonomie",
+                bat_12: "Livraison quartier • Inclus",
+                step3_title: "Modules & Accessoires intelligents",
+                acc_arm: "Bras articulé haute précision",
+                acc_arm_desc: "Pince intelligente avec capteur anti-écrasement",
+                acc_lidar: "Scanner LiDAR nocturne 360°",
+                acc_lidar_desc: "Cartographie instantanée de la ville de jour comme de nuit",
+                acc_dog: "Module Anti-chiens ultrason & blindage",
+                acc_dog_desc: "Protection renforcée des pattes et répulsif doux",
+                sum_sub: "Prêt au déploiement urbain",
+                sum_stock: "En stock",
+                sum_base: "Châssis quadrupède IP68",
+                sum_finish: "Finition :",
+                sum_bat: "Autonomie :",
+                sum_acc: "Options sélectionnées :",
+                sum_total: "Prix total estimé",
+                sum_leasing: "Ou financement pro dès",
+                btn_order: "Commander maintenant",
+                btn_qr_card: "Générer le QR Code pour mon diaporama",
+                sum_disclaimer: "Simulation interactive de commande — Aucun paiement réel n'est effectué.",
+                specs_title: "Fiche Technique Rapide",
+                sp_speed_l: "Vitesse max",
+                sp_load_l: "Charge utile",
+                sp_climb_l: "Franchissement",
+                sp_climb_v: "Escaliers 45°",
+                sp_water_l: "Étanchéité",
+                footer_note: "Site vitrine de présentation scolaire / projet robotique",
+                chk_badge: "SIMULATION DE COMMANDE",
+                chk_title: "Finaliser votre réservation",
+                chk_sub: "Remplissez ces informations fictives pour générer votre bon de commande officiel.",
+                chk_name_l: "Nom complet ou Entreprise",
+                chk_city_l: "Ville de déploiement",
+                chk_qty_l: "Quantité de robots",
+                chk_unit_price: "Prix unitaire configuré :",
+                chk_submit: "Valider la commande simulée",
+                rec_title: "Commande confirmée !",
+                rec_sub: "Votre flotte SpotDrop X1 est enregistrée pour le déploiement.",
+                rec_num_l: "N° de commande :",
+                rec_client_l: "Client :",
+                rec_city_l: "Ville :",
+                rec_config_l: "Configuration :",
+                rec_date_l: "Livraison estimée :",
+                rec_total_l: "Total simulé :",
+                rec_close: "Fermer le reçu",
+                qr_badge: "PRÊT POUR CANVA",
+                qr_title: "QR Code pour votre diaporama",
+                qr_sub: "Scannez ce code avec un téléphone ou téléchargez l'image PNG pour la coller directement sur votre diapositive Canva.",
+                qr_url_label: "Lien du QR Code (URL actuelle ou lien personnalisé) :",
+                qr_download: "Télécharger le QR Code (PNG)"
+            },
+            en: {
+                banner_text: "INNOVATION & ROBOTICS PROJECT — Official SpotDrop X1 Demo Store",
+                banner_qr: "Get QR Code for my presentation →",
+                nav_features: "Features",
+                nav_config: "Configurator",
+                nav_specs: "Specs",
+                nav_qr: "Slide QR",
+                nav_buy: "Order Now",
+                hero_tag: "NEXT-GEN AUTONOMOUS DELIVERY",
+                hero_subtitle: "Tomorrow's delivery courier, in every city.",
+                hero_desc: "Stationed across every city to replace human delivery drivers. It scans its surroundings, climbs stairs, resists water, and drops off packages safely with its articulated claws.",
+                badge_water: "Splash-proof / IP68",
+                badge_battery: "24h Autonomy",
+                badge_theft: "Zero package theft",
+                badge_stairs: "All-terrain climbing",
+                hero_cta_primary: "Configure & Order",
+                hero_cta_qr: "Generate Slide QR Code",
+                hud_status: "SYSTEM ONLINE • ACTIVE SCAN",
+                pin_arm: "Precision Claws",
+                pin_eyes: "360° Optical Scan",
+                pin_legs: "All-terrain legs",
+                stat_water: "100% Splash-proof",
+                stat_battery: "Max autonomy",
+                stat_service: "24/7 Delivery",
+                feat_kicker: "ONBOARD TECHNOLOGY",
+                feat_title: "Built to conquer every urban challenge",
+                feat_subtitle: "Discover how SpotDrop X1 replaces traditional delivery with unmatched agility, speed, and security.",
+                f1_title: "Visual Environment Scanning",
+                f1_desc: "Using high-precision optical eyes, it maps every street, sidewalk, and building to know the entire city environment.",
+                f2_title: "Precision Articulated Claws",
+                f2_desc: "Its robotic arm carefully picks up packages, stores them inside its secure compartment, and places them right at your door.",
+                f3_title: "All-Terrain Legs & Stairs",
+                f3_desc: "Unlike wheeled bots, its 4 articulated legs allow it to climb curbs, stairs, and rough terrain effortlessly.",
+                f4_title: "100% Waterproof « Splash-Proof »",
+                f4_desc: "Heavy rain, puddles, or water splashes: its sealed IP68 shell makes it completely immune to water.",
+                f5_title: "Zero Theft & Dog-Proof",
+                f5_desc: "Customer QR-locked cargo bay (no courier theft possible) and armored frame completely unfazed by dogs.",
+                f6_title: "Long Battery Life & 24/7 Speed",
+                f6_desc: "Stationed in every city, it delivers rapidly day and night without fatigue and self-docks to recharge.",
+                conf_kicker: "ONLINE CONFIGURATOR",
+                conf_title: "Build your SpotDrop X1",
+                step1_title: "Finish & Color",
+                step1_desc: "The live robot preview above updates automatically.",
+                col_city: "Yellow & Turquoise",
+                col_city_sub: "City Edition • Included",
+                col_stealth: "Carbon Stealth Black",
+                col_polar: "Polar White",
+                step2_title: "Battery & Autonomy Pack",
+                bat_12: "Neighborhood delivery • Included",
+                step3_title: "Smart Modules & Accessories",
+                acc_arm: "High-precision articulated arm",
+                acc_arm_desc: "Smart claw with anti-crush pressure sensors",
+                acc_lidar: "360° Night LiDAR Scanner",
+                acc_lidar_desc: "Instant city mapping day and night",
+                acc_dog: "Ultrasonic Dog-Shield & Armor",
+                acc_dog_desc: "Reinforced leg protection & gentle deterrent",
+                sum_sub: "Ready for city deployment",
+                sum_stock: "In stock",
+                sum_base: "IP68 Quadruped Chassis",
+                sum_finish: "Finish:",
+                sum_bat: "Autonomy:",
+                sum_acc: "Selected options:",
+                sum_total: "Estimated total price",
+                sum_leasing: "Or business lease from",
+                btn_order: "Order now",
+                btn_qr_card: "Generate QR Code for my slides",
+                sum_disclaimer: "Interactive order simulation — No real payment is processed.",
+                specs_title: "Quick Technical Specifications",
+                sp_speed_l: "Top speed",
+                sp_load_l: "Payload capacity",
+                sp_climb_l: "Climbing ability",
+                sp_climb_v: "45° Stairs",
+                sp_water_l: "Water resistance",
+                footer_note: "Robotics & Innovation School Project Showcase",
+                chk_badge: "ORDER SIMULATION",
+                chk_title: "Complete your reservation",
+                chk_sub: "Enter details below to generate your official simulated order receipt.",
+                chk_name_l: "Full Name or Organization",
+                chk_city_l: "Deployment City",
+                chk_qty_l: "Robot Quantity",
+                chk_unit_price: "Configured unit price:",
+                chk_submit: "Confirm simulated order",
+                rec_title: "Order Confirmed!",
+                rec_sub: "Your SpotDrop X1 fleet is registered for deployment.",
+                rec_num_l: "Order Number:",
+                rec_client_l: "Customer:",
+                rec_city_l: "City:",
+                rec_config_l: "Configuration:",
+                rec_date_l: "Estimated delivery:",
+                rec_total_l: "Simulated total:",
+                rec_close: "Close receipt",
+                qr_badge: "READY FOR CANVA",
+                qr_title: "QR Code for your presentation",
+                qr_sub: "Scan this code with a phone or download the PNG image to paste it directly onto your Canva slide.",
+                qr_url_label: "QR Code Link (Current URL or custom link):",
+                qr_download: "Download QR Code (PNG)"
+            }
+        };
+
+        // Color Themes for SVG Robot
+        const colorThemes = {
+            city: {
+                primary: '#FACC15',
+                accent: '#06B6D4',
+                labelFr: 'Jaune & Turquoise',
+                labelEn: 'Yellow & Turquoise',
+                hudFr: 'ÉDITION VILLE',
+                hudEn: 'CITY EDITION'
+            },
+            stealth: {
+                primary: '#27272A',
+                accent: '#10B981',
+                labelFr: 'Noir Carbone Stealth',
+                labelEn: 'Carbon Stealth Black',
+                hudFr: 'ÉDITION STEALTH',
+                hudEn: 'STEALTH EDITION'
+            },
+            polar: {
+                primary: '#E4E4E7',
+                accent: '#3B82F6',
+                labelFr: 'Blanc Polaire',
+                labelEn: 'Polar White',
+                hudFr: 'ÉDITION POLAIRE',
+                hudEn: 'POLAR EDITION'
+            }
+        };
+
+        // Toggle FR / EN Language
+        function toggleLanguage() {
+            currentLang = currentLang === 'fr' ? 'en' : 'fr';
+            document.documentElement.lang = currentLang;
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[currentLang][key]) {
+                    el.textContent = translations[currentLang][key];
+                }
+            });
+
+            updateSummaryTexts();
+        }
+
+        // Select Color Option
+        function selectColor(key, price, btnElement) {
+            selectedColorKey = key;
+            selectedColorPrice = price;
+
+            // Update active button styling
+            document.querySelectorAll('.color-btn').forEach(btn => {
+                btn.classList.remove('border-2', 'border-yellow-400', 'bg-zinc-900');
+                btn.classList.add('border', 'border-zinc-800', 'bg-zinc-900/60');
+            });
+            btnElement.classList.remove('border', 'border-zinc-800', 'bg-zinc-900/60');
+            btnElement.classList.add('border-2', 'border-yellow-400', 'bg-zinc-900');
+
+            // Apply colors to SVG Robot
+            const theme = colorThemes[key];
+            document.querySelectorAll('.robot-primary-fill').forEach(el => el.setAttribute('fill', theme.primary));
+            document.querySelectorAll('.robot-accent-fill').forEach(el => el.setAttribute('fill', theme.accent));
+
+            updateSummaryTexts();
+            updatePrice();
+        }
+
+        // Select Battery Pack
+        function selectBattery(key, price, btnElement) {
+            selectedBatKey = key;
+            selectedBatPrice = price;
+
+            document.querySelectorAll('.bat-btn').forEach(btn => {
+                btn.classList.remove('border-2', 'border-yellow-400', 'bg-zinc-900');
+                btn.classList.add('border', 'border-zinc-800', 'bg-zinc-900/60');
+            });
+            btnElement.classList.remove('border', 'border-zinc-800', 'bg-zinc-900/60');
+            btnElement.classList.add('border-2', 'border-yellow-400', 'bg-zinc-900');
+
+            document.getElementById('heroBatteryStat').textContent = key;
+            updateSummaryTexts();
+            updatePrice();
+        }
+
+        // Update Summary Labels
+        function updateSummaryTexts() {
+            const theme = colorThemes[selectedColorKey];
+            document.getElementById('summaryColorText').textContent = currentLang === 'fr' ? theme.labelFr : theme.labelEn;
+            document.getElementById('hudEditionLabel').textContent = currentLang === 'fr' ? theme.hudFr : theme.hudEn;
+
+            const batNames = { '12h': 'Standard 12h', '24h': 'Pro 24h', '48h': 'Ultra 48h' };
+            document.getElementById('summaryBatText').textContent = batNames[selectedBatKey];
+
+            const checkedCount = document.querySelectorAll('.acc-checkbox:checked').length;
+            document.getElementById('summaryAccCount').textContent = currentLang === 'fr'
+                ? `${checkedCount} module${checkedCount > 1 ? 's' : ''}`
+                : `${checkedCount} module${checkedCount > 1 ? 's' : ''}`;
+        }
+
+        // Calculate & Format Dynamic Price
+        function formatEuro(num) {
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " €";
+        }
+
+        function updatePrice() {
+            let accTotal = 0;
+            document.querySelectorAll('.acc-checkbox:checked').forEach(cb => {
+                accTotal += parseInt(cb.getAttribute('data-price'), 10);
+            });
+
+            currentTotalPrice = basePrice + selectedColorPrice + selectedBatPrice + accTotal;
+            const monthly = Math.round(currentTotalPrice / 36);
+
+            document.getElementById('totalPriceDisplay').textContent = formatEuro(currentTotalPrice);
+            document.getElementById('monthlyPriceDisplay').textContent = currentLang === 'fr'
+                ? `${monthly} € / mois`
+                : `€${monthly} / mo`;
+            document.getElementById('modalUnitPrice').textContent = formatEuro(currentTotalPrice);
+
+            updateSummaryTexts();
+        }
+
+        // Checkout Modal Logic
+        function openCheckoutModal() {
+            document.getElementById('checkoutFormStep').classList.remove('hidden');
+            document.getElementById('checkoutReceiptStep').classList.add('hidden');
+            document.getElementById('modalUnitPrice').textContent = formatEuro(currentTotalPrice);
+
+            const modal = document.getElementById('checkoutModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCheckoutModal() {
+            const modal = document.getElementById('checkoutModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function submitSimulatedOrder(e) {
+            e.preventDefault();
+            const name = document.getElementById('orderName').value.trim();
+            const city = document.getElementById('orderCity').value.trim();
+            const qty = Math.max(1, parseInt(document.getElementById('orderQty').value, 10) || 1);
+
+            const randomId = Math.floor(1000 + Math.random() * 9000);
+            const theme = colorThemes[selectedColorKey];
+            const colorLabel = currentLang === 'fr' ? theme.labelFr : theme.labelEn;
+
+            document.getElementById('receiptOrderNum').textContent = `#SD-2026-${randomId}`;
+            document.getElementById('receiptClient').textContent = `${name} (x${qty})`;
+            document.getElementById('receiptCity').textContent = city;
+            document.getElementById('receiptConfig').textContent = `${colorLabel} • ${selectedBatKey}`;
+            document.getElementById('receiptTotal').textContent = formatEuro(currentTotalPrice * qty);
+
+            document.getElementById('checkoutFormStep').classList.add('hidden');
+            document.getElementById('checkoutReceiptStep').classList.remove('hidden');
+        }
+
+        // QR Code Modal Logic
+        function getDefaultQrUrl() {
+            const url = window.location.href;
+            // Fallback clean URL if running inside a local blob/srcdoc preview
+            if (!url || url.startsWith('about:') || url.startsWith('blob:') || url.startsWith('data:')) {
+                return 'https://spotdrop-x1.delivery/store';
+            }
+            return url;
+        }
+
+        function openQrModal() {
+            const input = document.getElementById('qrUrlInput');
+            if (!input.value) {
+                input.value = getDefaultQrUrl();
+            }
+            generateQrCode();
+
+            const modal = document.getElementById('qrModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeQrModal() {
+            const modal = document.getElementById('qrModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function resetQrUrl() {
+            document.getElementById('qrUrlInput').value = getDefaultQrUrl();
+            generateQrCode();
+        }
+
+        function generateQrCode() {
+            const container = document.getElementById('qrcodeContainer');
+            const text = document.getElementById('qrUrlInput').value.trim() || getDefaultQrUrl();
+            container.innerHTML = '';
+
+            qrCodeInstance = new QRCode(container, {
+                text: text,
+                width: 190,
+                height: 190,
+                colorDark: "#09090B",
+                colorLight: "#FFFFFF",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        }
+
+        function downloadQrPng() {
+            const container = document.getElementById('qrcodeContainer');
+            const canvas = container.querySelector('canvas');
+            const img = container.querySelector('img');
+
+            let dataUrl = '';
+            if (canvas) {
+                // Add clean white padding around QR code for easy scanning on slides
+                const paddedCanvas = document.createElement('canvas');
+                const pad = 24;
+                paddedCanvas.width = canvas.width + pad * 2;
+                paddedCanvas.height = canvas.height + pad * 2;
+                const ctx = paddedCanvas.getContext('2d');
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, paddedCanvas.width, paddedCanvas.height);
+                ctx.drawImage(canvas, pad, pad);
+                dataUrl = paddedCanvas.toDataURL('image/png');
+            } else if (img && img.src) {
+                dataUrl = img.src;
+            }
+
+            if (dataUrl) {
+                const link = document.createElement('a');
+                link.download = 'QRCode_SpotDrop_X1_Diapo.png';
+                link.href = dataUrl;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+        }
+
+        // Close modals on backdrop click
+        window.addEventListener('click', (e) => {
+            if (e.target === document.getElementById('checkoutModal')) closeCheckoutModal();
+            if (e.target === document.getElementById('qrModal')) closeQrModal();
+        });
+
+        // Initial price calculation on load
+        updatePrice();
+    </script>
+</body>
+</html>
